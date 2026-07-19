@@ -1,46 +1,33 @@
 # SimpleInvoice
 
-Full-stack invoice management app for the 101 Digital Web Engineer Assessment v2.3.1.
+SimpleInvoice is a full-stack invoice management app built with React, NestJS, and PostgreSQL.
 
-## Project overview
+The app includes authentication, invoice browsing, invoice detail pages, invoice creation, database migrations, seed data, API documentation, tests, and Docker Compose setup.
 
-Implemented features:
+## Features
 
-- JWT login and protected routes.
+- Email/password login with JWT authentication.
+- Protected frontend routes and protected invoice APIs.
 - Invoice list with server-side search, status filter, date filter, sorting, and pagination.
-- Invoice detail view with customer, line item, totals, balance, and derived status.
-- Create invoice form with one line item and client/server validation.
-- Backend-calculated totals.
-- PostgreSQL schema, migration, and deterministic seed data.
-- Swagger/OpenAPI at `/api/docs`.
-- Docker Compose for frontend, backend, and database.
+- Invoice detail view with customer information, line item, totals, balance, and calculated status.
+- Create invoice form with client-side and server-side validation.
+- Backend-calculated subtotal, tax, discount, total, paid amount, balance, and invoice status.
+- PostgreSQL schema managed by Prisma migrations.
+- Deterministic seed data for local development and demo use.
+- Swagger/OpenAPI documentation at `/api/docs`.
+- Docker Compose setup for frontend, backend, and database.
 
-## Technology stack
+## Tech Stack
 
-Required by PDF:
-
-- Frontend: ReactJS + TypeScript.
-- Backend: NestJS + TypeScript REST API.
-- Database: relational database, PostgreSQL preferred.
-- Validation: `class-validator` + `class-transformer`.
+- Frontend: React 19, TypeScript, Vite, Vitest.
+- Backend: NestJS 11, TypeScript, Prisma, Jest.
+- Database: PostgreSQL 16.
+- Auth: JWT with Passport.
+- Validation: `class-validator` and `class-transformer`.
 - API docs: `@nestjs/swagger`.
-- Auth: JWT.
-- Docker Compose with frontend, backend, and database.
-- Unit tests, plus at least one backend e2e/integration workflow.
+- Runtime: Node 20.
 
-Actual versions from lockfiles:
-
-- Node: local `.nvmrc` `20.16.0`; Docker uses Node `20.19-alpine`.
-- npm: `10.8.1` locally.
-- React: `19.2.7`.
-- Vite: `6.4.3`.
-- NestJS: `11.1.28`.
-- Prisma / `@prisma/client`: `6.19.3`.
-- PostgreSQL Docker image: `postgres:16-alpine`.
-- Jest: `30.4.2`.
-- Vitest: `4.1.10`.
-
-## Default reviewer credentials
+## Demo Account
 
 ```text
 Email: reviewer@simpleinvoice.local
@@ -52,26 +39,37 @@ Password: Password123!
 - Frontend: `http://localhost:5173`
 - Backend API: `http://localhost:3000`
 - Swagger UI: `http://localhost:3000/api/docs`
-- PostgreSQL container exposed on host: `localhost:5433`
+- PostgreSQL host port: `localhost:5433`
 
-Docker host ports are configurable in the root `.env` with `FRONTEND_HOST_PORT`, `BACKEND_HOST_PORT`, and `POSTGRES_HOST_PORT`. The default PostgreSQL host port is `5433` to avoid colliding with a local PostgreSQL server on `5432`; containers still communicate with PostgreSQL internally on `db:5432`.
+Docker host ports are configurable in the root `.env` file:
 
-## Run with Docker
+```text
+FRONTEND_HOST_PORT=5173
+BACKEND_HOST_PORT=3000
+POSTGRES_HOST_PORT=5433
+```
+
+PostgreSQL defaults to host port `5433` to avoid conflicts with a local PostgreSQL server on `5432`. Containers still connect to the database internally through `db:5432`.
+
+## Run With Docker
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-The backend container runs migrations and seed before starting. Seed upserts the reviewer user and 37 deterministic invoices while preserving non-seed invoices.
+The backend container runs migrations and seed data before starting the API. Once the stack is running, open:
 
-After the stack is healthy, run the Docker-backed API smoke test:
+- Frontend: `http://localhost:5173`
+- API docs: `http://localhost:3000/api/docs`
+
+To run a smoke test against the Docker stack:
 
 ```bash
 npm run smoke:docker
 ```
 
-## Run locally without Docker
+## Run Locally
 
 Prerequisites:
 
@@ -79,20 +77,22 @@ Prerequisites:
 - npm.
 - PostgreSQL running locally.
 
+Install dependencies:
+
 ```bash
 nvm use
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
 npm --prefix backend install
 npm --prefix frontend install
-npm --prefix backend run prisma:generate
-npm --prefix backend run migrate:deploy
-npm --prefix backend run seed
-npm --prefix backend run start:dev
-npm --prefix frontend run dev
 ```
 
-For local PostgreSQL, update `backend/.env`:
+Create local environment files:
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+Update `backend/.env` if your local PostgreSQL credentials are different:
 
 ```text
 DATABASE_URL="postgresql://simple_invoice:simple_invoice_password@localhost:5432/simple_invoice?schema=public"
@@ -101,7 +101,22 @@ JWT_EXPIRES_IN=3600
 FRONTEND_ORIGIN="http://localhost:5173"
 ```
 
-## Database commands
+Prepare the database:
+
+```bash
+npm --prefix backend run prisma:generate
+npm --prefix backend run migrate:deploy
+npm --prefix backend run seed
+```
+
+Start the apps:
+
+```bash
+npm --prefix backend run start:dev
+npm --prefix frontend run dev
+```
+
+## Database Commands
 
 ```bash
 npm --prefix backend run prisma:generate
@@ -110,9 +125,11 @@ npm --prefix backend run migrate:dev
 npm --prefix backend run seed
 ```
 
-`npm run seed` is intentionally deterministic for assessment review. It upserts the default reviewer plus sample invoices and replaces line items only for those known seed invoices.
+The seed command is idempotent. It upserts the demo user and sample invoices, and only replaces line items for known seeded invoices.
 
-## Testing and quality
+## Testing
+
+Backend:
 
 ```bash
 npm --prefix backend run format
@@ -121,21 +138,31 @@ npm --prefix backend run test
 npm --prefix backend run test:e2e
 npm --prefix backend run test:cov
 npm --prefix backend run build
+```
 
+Frontend:
+
+```bash
 npm --prefix frontend run format
 npm --prefix frontend run lint
 npm --prefix frontend run typecheck
 npm --prefix frontend run test
 npm --prefix frontend run test:coverage
 npm --prefix frontend run build
+```
 
-# With Docker stack running
+Root scripts:
+
+```bash
+npm run format
+npm run lint
+npm run build
+npm test
+npm run coverage
 npm run smoke:docker
 ```
 
-Note: backend e2e tests use supertest and may need permission to open an ephemeral local listener in restricted sandboxes.
-
-## API summary
+## API Overview
 
 ### Auth
 
@@ -150,17 +177,17 @@ Note: backend e2e tests use supertest and may need permission to open an ephemer
 
 `GET /auth/me`
 
-- Requires Bearer token.
+Requires a Bearer token.
 
 ### Invoices
 
-All invoice endpoints require Bearer token.
+All invoice endpoints require a Bearer token.
 
 - `GET /invoices`
 - `GET /invoices/:id`
 - `POST /invoices`
 
-List query parameters:
+Supported list query parameters:
 
 - `page`
 - `pageSize`
@@ -171,7 +198,7 @@ List query parameters:
 - `fromDate`
 - `toDate`
 
-Create invoice payload:
+Example create invoice payload:
 
 ```json
 {
@@ -193,35 +220,10 @@ Create invoice payload:
 }
 ```
 
-## Assumptions and decisions
+## Notes
 
-- PostgreSQL was selected because it is the preferred DB in the PDF.
-- Customer data is embedded on invoices as a billing snapshot.
-- The data model supports multiple invoice items later, but the create flow enforces one item now.
-- `totalPaid` defaults to 0 for newly created draft invoices.
-- `currencySymbol` is derived by the backend from `currency`.
-- `Overdue` is derived at read time and never persisted.
-- Frontend stores JWT in `sessionStorage`; production should consider HttpOnly secure cookies.
-
-## Known limitations
-
-- Frontend stores JWT in `sessionStorage`; production should consider HttpOnly secure cookies or a short-lived access token flow.
-- Backend coverage has no threshold and is intentionally focused on business logic, invoice service behavior, e2e workflow, and Docker smoke rather than blanket line coverage.
-
-## Production considerations
-
-- Move secrets to a secret manager.
-- Add auth rate limiting and audit logs.
-- Add CI for lint, tests, build, migrations, and Docker build.
-- Add monitoring, structured logs, tracing, and health/readiness endpoints.
-- Replace startup seed with a one-off release/admin command.
-- Add backup/restore strategy for PostgreSQL.
-- Add full-text/trigram indexes if invoice search grows large.
-
-## Requirement traceability
-
-See:
-
-- `docs/requirement-analysis.md`
-- `docs/technical-design.md`
-- `docs/completion-report.md`
+- Customer information is stored on each invoice as a billing snapshot.
+- The database model supports multiple invoice items, while the current create form accepts one item.
+- Newly created invoices start as `Draft`.
+- `Overdue` is calculated when invoices are read and is not stored in the database.
+- The frontend stores JWT in `sessionStorage`. A production deployment should consider HttpOnly secure cookies or short-lived access tokens with a refresh flow.
