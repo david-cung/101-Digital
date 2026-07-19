@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.DS_Store
+*.log
+.npm/
+.vite/
+frontend/dist/
+backend/dist/
+backend/.env
+frontend/.env
+docs/fix-plan.md
+docs/fix-report.md
+docs/independent-review-report.md

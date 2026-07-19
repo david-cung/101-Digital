@@ -1,0 +1,26 @@
+{
+  "name": "simple-invoice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SimpleInvoice full-stack assessment project",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20.16.0"
+  },
+  "scripts": {
+    "backend:dev": "npm --prefix backend run start:dev",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "format": "npm --prefix backend run format && npm --prefix frontend run format",
+    "test": "npm --prefix backend run test && npm --prefix backend run test:e2e && npm --prefix frontend run test",
+    "coverage": "npm --prefix backend run test:cov && npm --prefix frontend run test:coverage",
+    "seed": "npm --prefix backend run seed",
+    "migrate:deploy": "npm --prefix backend run migrate:deploy",
+    "docker:up": "docker compose up --build",
+    "smoke:docker": "node scripts/smoke-docker.mjs"
+  }
+}
